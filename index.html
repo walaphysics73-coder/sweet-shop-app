@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#8B4513">
+    <meta name="description" content="Professional Sweet Shop Management POS System">
+    <meta name="keywords" content="sweet shop, pos system, billing, inventory management">
+    <meta name="author" content="Mithai Mandir">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mithai Mandir">
+
+    <title>Mithai Mandir Pro | Complete Sweet Shop Management System</title>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-candy-cane"></i>
+            </div>
+            <h2>Mithai Mandir Pro</h2>
+            <p>Complete Sweet Shop Management System</p>
+            <input type="password" id="loginPassword" placeholder="Enter Password">
+            <button class="login-btn" id="loginBtn">Login to Dashboard</button>
+            <div style="margin-top: 15px;">
+                <button class="login-btn" id="biometricLoginBtn" style="background: #28a745;">
+                    <i class="fas fa-fingerprint"></i> Biometric Login
+                </button>
+            </div>
+            <small style="display: block; margin-top: 12px; color: #999;">Demo Password: admin123</small>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <div class="app-wrapper">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="logo-area">
+                    <h1><i class="fas fa-candy-cane"></i> Mithai Mandir Pro</h1>
+                    <p>Complete POS & Management System</p>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="darkModeBtn" title="Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" id="backupBtn" title="Backup Data">
+                        <i class="fas fa-database"></i>
+                    </button>
+                    <button class="icon-btn" id="restoreBtn" title="Restore Data">
+                        <i class="fas fa-upload"></i>
+                    </button>
+                    <button class="icon-btn" id="logoutBtn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area" id="contentArea">
+                <!-- Dashboard Screen -->
+                <div id="dashboardScreen" class="screen active-screen">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Today's Sales</h3>
+                            <div class="stat-value" id="todaySales">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Today's Orders</h3>
+                            <div class="stat-value" id="todayOrders">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Avg Bill Value</h3>
+                            <div class="stat-value" id="avgBill">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Best Seller</h3>
+                            <div class="stat-value" id="topItem">-</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Profit/Loss</h3>
+                            <div class="stat-value" id="profitLoss">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Loyalty Points</h3>
+                            <div class="stat-value" id="totalPoints">0</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="weeklyChart" style="max-height: 200px;"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h4>Category-wise Sales</h4>
+                        <canvas id="categoryChart" style="max-height: 200px;"></canvas>
+                    </div>
+
+                    <div id="lowStockAlerts"></div>
+                    <div id="expiryAlerts"></div>
+                </div>
+
+                <!-- POS Screen -->
+                <div id="posScreen" class="screen">
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                        <input type="text" id="productSearch" class="search-bar" placeholder="🔍 Search sweets, mithai, namkeen...">
+                        <button id="voiceSearchBtn" class="icon-btn" style="width: 50px;"><i class="fas fa-microphone"></i></button>
+                        <button id="scanBarcodeBtn" class="icon-btn" style="width: 50px;"><i class="fas fa-camera"></i></button>
+                    </div>
+                    <div class="product-grid" id="productGrid"></div>
+                    <button class="btn-primary" id="openCartBtn" style="position: fixed; bottom: 80px; right: 20px; width: auto; border-radius: 50px; padding: 12px 20px; max-width: 120px; z-index: 90;">
+                        <i class="fas fa-shopping-cart"></i> Cart (<span id="cartItemCount">0</span>)
+                    </button>
+                </div>
+
+                <!-- Products Screen -->
+                <div id="productsScreen" class="screen">
+                    <button class="btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> Add New Product</button>
+                    <div class="data-table" style="overflow-x: auto; margin-top: 1rem;">
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Expiry</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Customers Screen -->
+                <div id="customersScreen" class="screen">
+                    <div style="background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 1rem;">
+                        <h3><i class="fas fa-user-plus"></i> Add Customer</h3>
+                        <input type="text" id="custName" placeholder="Customer Name" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 50px;">
+                        <input type="text" id="custPhone" placeholder="Phone Number" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 50px;">
+                        <button class="btn-primary" id="addCustomerBtn">Add Customer</button>
+                    </div>
+                    <div style="background: white; border-radius: 1rem; padding: 1rem;">
+                        <h3><i class="fas fa-hand-holding-usd"></i> Pending Dues</h3>
+                        <div id="creditList"></div>
+                    </div>
+                    <div style="background: white; border-radius: 1rem; padding: 1rem; margin-top: 1rem;">
+                        <h3><i class="fas fa-gift"></i> Loyalty Points</h3>
+                        <div id="loyaltyPointsList"></div>
+                    </div>
+                </div>
+
+                <!-- Reports Screen -->
+                <div id="reportsScreen" class="screen">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem;">
+                        <button class="btn-secondary" id="dailyReportBtn">Daily</button>
+                        <button class="btn-secondary" id="weeklyReportBtn">Weekly</button>
+                        <button class="btn-secondary" id="monthlyReportBtn">Monthly</button>
+                    </div>
+                    <button class="btn-secondary" id="exportReportBtn" style="margin-bottom: 1rem;">
+                        <i class="fas fa-file-excel"></i> Export to Excel
+                    </button>
+                    <button class="btn-secondary" id="gstReportBtn" style="margin-bottom: 1rem;">
+                        <i class="fas fa-file-invoice-dollar"></i> GST Report
+                    </button>
+                    <div id="reportData" style="background: white; border-radius: 1rem; padding: 1rem;"></div>
+                </div>
+
+                <!-- Expenses Screen -->
+                <div id="expensesScreen" class="screen">
+                    <div style="background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 1rem;">
+                        <h3><i class="fas fa-rupee-sign"></i> Add Expense</h3>
+                        <input type="text" id="expenseCategory" placeholder="Category (e.g., Raw Material, Electricity)" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 50px;">
+                        <input type="number" id="expenseAmount" placeholder="Amount" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 50px;">
+                        <input type="text" id="expenseNote" placeholder="Note" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 50px;">
+                        <button class="btn-primary" id="addExpenseBtn">Add Expense</button>
+                    </div>
+                    <div style="background: white; border-radius: 1rem; padding: 1rem;">
+                        <h3><i class="fas fa-list"></i> Recent Expenses</h3>
+                        <div id="expensesList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item active" data-screen="dashboard">
+                    <i class="fas fa-chart-line"></i><span>Home</span>
+                </button>
+                <button class="nav-item" data-screen="pos">
+                    <i class="fas fa-cash-register"></i><span>POS</span>
+                </button>
+                <button class="nav-item" data-screen="products">
+                    <i class="fas fa-box"></i><span>Products</span>
+                </button>
+                <button class="nav-item" data-screen="customers">
+                    <i class="fas fa-users"></i><span>Customers</span>
+                </button>
+                <button class="nav-item" data-screen="reports">
+                    <i class="fas fa-file-alt"></i><span>Reports</span>
+                </button>
+                <button class="nav-item" data-screen="expenses">
+                    <i class="fas fa-chart-line"></i><span>Expenses</span>
+                </button>
+            </div>
+
+            <!-- Cart Modal -->
+            <div id="cartModal" class="cart-modal">
+                <div class="cart-header">
+                    <h3><i class="fas fa-shopping-cart"></i> Your Cart</h3>
+                    <button id="closeCartBtn" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                </div>
+                <div id="cartItemsList" style="padding: 1rem;"></div>
+                <div style="padding: 1rem; border-top: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Subtotal:</span>
+                        <span id="cartSubtotal">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Discount (%):</span>
+                        <input type="number" id="cartDiscount" value="0" step="1" style="width: 80px; padding: 5px; border-radius: 50px;">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>GST (5%):</span>
+                        <span id="gstAmount">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span><strong>Total:</strong></span>
+                        <span><strong id="cartTotal">₹0</strong></span>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <select id="paymentMode" style="width: 100%; padding: 10px; border-radius: 50px;">
+                            <option value="Cash">💵 Cash</option>
+                            <option value="UPI">📱 UPI</option>
+                            <option value="Card">💳 Card</option>
+                            <option value="Wallet">👛 Wallet</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <input type="text" id="customerPhone" placeholder="Customer Phone (for loyalty points)" style="width: 100%; padding: 10px; border-radius: 50px;">
+                    </div>
+                    <button class="btn-primary" id="saveBillBtn"><i class="fas fa-receipt"></i> Save Bill & Print</button>
+                    <button class="btn-secondary" id="creditBillBtn" style="margin-top: 0.5rem;">
+                        <i class="fas fa-hand-holding-usd"></i> Credit (Udhaar)
+                    </button>
+                    <button class="btn-secondary" id="whatsappBillBtn" style="margin-top: 0.5rem;">
+                        <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barcode Scanner Modal -->
+            <div id="barcodeScanner" class="barcode-scanner">
+                <video id="scannerVideo" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                <button id="closeScannerBtn" style="position: absolute; top: 20px; right: 20px; background: red; color: white; border: none; padding: 10px; border-radius: 50%;">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link to JavaScript -->
+    <script src="app.js"></script>
+</body>
+
+</html>
